@@ -1,32 +1,78 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="512x512" href="/iqkluringar/icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/iqkluringar/favicon-32.png">
+<link rel="shortcut icon" href="/iqkluringar/favicon.ico">
+<link rel="apple-touch-icon" href="/iqkluringar/icon.png">
+<style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:0 1rem 3rem;line-height:1.6;color:#222}header{display:flex;align-items:center;gap:.8rem;padding:1rem 0;border-bottom:1px solid #ddd;margin-bottom:1.5rem}header img{width:56px;height:56px;border-radius:12px}header .namn{font-weight:700;font-size:1.3rem}nav{margin-left:auto}nav a{margin-left:1rem}h1{font-size:1.8rem}h2{font-size:1.25rem;margin-top:2rem}h3{font-size:1.05rem}footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #ddd;font-size:.9rem;color:#555}footer a{margin-right:1rem}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.4rem .6rem;text-align:left;vertical-align:top}</style>
 <title>Privacy Policy – IQ Kluringar</title>
-<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#222}h1{font-size:1.7rem}h2{font-size:1.2rem;margin-top:1.6rem}nav a{margin-right:1rem}</style>
 </head><body>
-<nav><a href="/iqkluringar/">Home</a><a href="/iqkluringar/privacy/">Privacy Policy</a><a href="/iqkluringar/terms/">Terms of Service</a></nav>
-<h1>Privacy Policy – IQ Kluringar / Kluringar Studio</h1>
-<p>Last updated: 2026-12-14</p>
-<p>This policy describes how Kluringar Studio ("the app", "we") handles data when it connects to TikTok. The app is operated by Anders Ekengren (Ekengren Musikproduktion), Sweden. Contact: ekengrenmusikproduktion@gmail.com.</p>
-<h2>What the app is</h2>
-<p>An internal publishing tool that uploads our own puzzle videos to our TikTok account after a person has approved each video.</p>
-<h2>Data we receive from TikTok</h2>
-<p>When the account owner logs in with TikTok and gives consent, we receive:</p>
-<ul><li>An access token and a refresh token (to post on behalf of the account).</li>
-<li>The account's open_id and display name (scope user.info.basic), used only to confirm that the right account is connected and to show it before posting.</li>
-<li>Posting information from TikTok (allowed privacy levels, interaction settings, maximum video length) and the status of each post (publish_id, processing status).</li></ul>
-<p>We do not receive or store passwords, followers, messages, contacts, location, viewing history or data about other TikTok users.</p>
-<h2>Data we send to TikTok</h2>
-<p>Only our own video files (MP4) and the caption/settings the account owner chooses before posting.</p>
-<h2>How data is stored</h2>
-<ul><li>Tokens are stored on our own computer in a separate folder outside any code repository or public website, and are never logged or shared.</li>
-<li>A receipt per video (date, publish_id, status, caption) is stored locally so the same video is never posted twice.</li>
-<li>We do not sell, rent or share data with third parties, and we do not use it for advertising or profiling.</li></ul>
-<h2>Retention and deletion</h2>
-<ul><li>Access tokens expire after 24 hours; refresh tokens after at most 365 days.</li>
-<li>Tokens are deleted when the account is disconnected. You can also revoke access at any time in the TikTok app: Settings and privacy → Security → Apps and services (or the equivalent menu).</li>
-<li>Receipts are kept as long as the video is published, and deleted on request.</li></ul>
-<h2>Your rights (GDPR)</h2>
-<p>You may request access, correction or deletion of data related to you by contacting ekengrenmusikproduktion@gmail.com. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p>
-<h2>Changes</h2>
-<p>We will update this page if the app changes how it handles data.</p>
+<header><a href="/iqkluringar/"><img src="/iqkluringar/icon.png" alt="IQ Kluringar app icon"></a><span class="namn">IQ Kluringar</span><nav><a href="/iqkluringar/">Home</a><a href="/iqkluringar/pussel/">Puzzles</a><a href="/iqkluringar/privacy/">Privacy Policy</a><a href="/iqkluringar/terms/">Terms of Service</a></nav></header>
+<h1>Privacy Policy</h1>
+<p><em>Effective date: 15 December 2026. Last updated: 15 December 2026.</em></p>
+
+<h2>1. Who we are</h2>
+<p>This Privacy Policy applies to the website oakengreen.github.io/iqkluringar (the "Website"), the interactive puzzles on the Website and Kluringar Studio, our publishing tool that connects to TikTok (together the "Services"). The data controller is <strong>Anders Ekengren, Ekengren Musikproduktion</strong>, Sweden ("we", "us"). Contact: <a href="mailto:ekengrenmusikproduktion@gmail.com">ekengrenmusikproduktion@gmail.com</a>.</p>
+<p>We process personal data in accordance with the EU General Data Protection Regulation (GDPR) and Swedish law.</p>
+
+<h2>2. Summary</h2>
+<ul>
+<li>Visitors to the Website and players of our puzzles: we do not ask for an account, we do not use cookies, analytics or advertising trackers.</li>
+<li>Kluringar Studio: when a TikTok account owner connects their account, we receive only the data listed in section 4 and use it only to upload videos that the account owner has approved.</li>
+<li>We never sell personal data and never use it for advertising or profiling.</li>
+</ul>
+
+<h2>3. Visitors to the Website and the puzzles</h2>
+<p>The Website is hosted by GitHub Pages (GitHub, Inc.). When you visit, GitHub's servers technically process your IP address and browser information to deliver the pages and protect the service; see GitHub's privacy statement. We do not receive these logs. The puzzles run entirely in your browser; your answers are not sent to us. We set no cookies.</p>
+
+<h2>4. Data we process when you connect TikTok</h2>
+<table>
+<tr><th>Data</th><th>Source</th><th>Purpose</th></tr>
+<tr><td>Access token and refresh token</td><td>TikTok Login Kit, after your consent</td><td>To upload videos to your account on your behalf</td></tr>
+<tr><td>open_id, display name and avatar (scope <code>user.info.basic</code>)</td><td>TikTok</td><td>To show which account is connected and confirm it is the right one before uploading</td></tr>
+<tr><td>Upload information: publish_id, upload/processing status, creator settings returned by TikTok</td><td>TikTok Content Posting API</td><td>To show the status of each upload and prevent the same video from being uploaded twice</td></tr>
+<tr><td>Our own video files and the caption entered by the account owner</td><td>Us</td><td>Sent to TikTok when the account owner chooses to upload (scope <code>video.upload</code>)</td></tr>
+</table>
+<p>We do <strong>not</strong> collect passwords, email addresses, phone numbers, followers, messages, contacts, location, viewing history or any data about other TikTok users or viewers of our videos.</p>
+
+<h2>5. Legal basis</h2>
+<ul>
+<li>Connecting TikTok and uploading videos: performance of the service requested by the account owner (GDPR art. 6(1)(b)) and the consent given in TikTok's login screen.</li>
+<li>Keeping upload receipts to prevent duplicates and handle requests: our legitimate interest (art. 6(1)(f)).</li>
+<li>Answering emails: our legitimate interest in responding to you.</li>
+</ul>
+
+<h2>6. How we store and protect data</h2>
+<ul>
+<li>Tokens are stored on a computer controlled by us, in a separate folder outside any code repository and outside the public Website, and are only accessible to the operator of the tool.</li>
+<li>Tokens are never written to logs, shared in chats or sent to anyone other than TikTok.</li>
+<li>Communication with TikTok uses HTTPS.</li>
+</ul>
+
+<h2>7. Sharing</h2>
+<p>We share data only with TikTok (to perform the upload you request) and with our hosting providers as needed to run the Services. We do not sell, rent or trade personal data. We may disclose data if required by law.</p>
+
+<h2>8. International transfers</h2>
+<p>TikTok and GitHub may process data outside the EU/EEA. Such transfers are governed by those companies' own safeguards (for example the EU Standard Contractual Clauses) and privacy policies.</p>
+
+<h2>9. Retention</h2>
+<ul>
+<li>Access tokens expire after 24 hours; refresh tokens after at most 365 days.</li>
+<li>All tokens and account information are deleted when the account is disconnected from Kluringar Studio, or within 30 days of a deletion request.</li>
+<li>Upload receipts (date, publish_id, status, caption) are kept as long as the video is published and deleted on request.</li>
+<li>Emails are kept as long as needed to handle the matter, at most 24 months.</li>
+</ul>
+
+<h2>10. Your rights</h2>
+<p>You have the right to access, correct and delete your personal data, to restrict or object to processing, to data portability, and to withdraw consent at any time. You can revoke Kluringar Studio's access in the TikTok app under <em>Settings and privacy → Security → Apps and services</em> (or the equivalent menu). To exercise your rights, email <a href="mailto:ekengrenmusikproduktion@gmail.com">ekengrenmusikproduktion@gmail.com</a>; we reply within 30 days. You may also lodge a complaint with the Swedish Authority for Privacy Protection (IMY), <a href="https://www.imy.se">imy.se</a>.</p>
+
+<h2>11. Children</h2>
+<p>Kluringar Studio is only used by adult members of our team. We do not knowingly collect personal data from children. The public puzzles collect no personal data.</p>
+
+<h2>12. Changes</h2>
+<p>If we change this policy, we update the date at the top of this page. Material changes are also announced on the Website's home page.</p>
+
+<h2>13. Contact</h2>
+<p>Anders Ekengren, Ekengren Musikproduktion, Sweden – <a href="mailto:ekengrenmusikproduktion@gmail.com">ekengrenmusikproduktion@gmail.com</a></p>
+<footer><a href="/iqkluringar/privacy/">Privacy Policy</a><a href="/iqkluringar/terms/">Terms of Service</a><a href="mailto:ekengrenmusikproduktion@gmail.com">Contact</a><br>© 2026 Ekengren Musikproduktion (Anders Ekengren), Sweden. IQ Kluringar is not affiliated with or endorsed by TikTok.</footer>
 </body></html>
