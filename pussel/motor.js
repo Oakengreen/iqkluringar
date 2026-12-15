@@ -133,41 +133,41 @@
   // Förklaring steg för steg, räknad från rörelsen (inte handskriven)
   function forklaring(motor) {
     const L0 = las(motor, 0), L1 = las(motor, -0.01);
-    const varv = (id) => (L1[id].ang - L0[id].ang) < 0 ? 'medurs' : 'moturs';
-    const hall = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 'uppåt' : 'nedåt') : (dx > 0 ? 'åt höger' : 'åt vänster'); };
-    const fart = (id) => { const f = Math.abs((L1[id].ang - L0[id].ang) / 0.01); return Math.abs(f - 1) < 1e-6 ? '' : ` – ${f > 1 ? fmt(f) + ' gånger så fort' : fmt(1 / f) + ' gånger så långsamt'} som veven`; };
-    const fmt = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
+    const varv = (id) => (L1[id].ang - L0[id].ang) < 0 ? 'clockwise' : 'counterclockwise';
+    const hall = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 'up' : 'down') : (dx > 0 ? 'right' : 'left'); };
+    const fart = (id) => { const f = Math.abs((L1[id].ang - L0[id].ang) / 0.01); return Math.abs(f - 1) < 1e-6 ? '' : ` – ${f > 1 ? fmt(f) + '× as fast as' : '1/' + fmt(1 / f) + ' the speed of'} the crank`; };
+    const fmt = x => (Math.round(x * 100) / 100).toString();
     const steg = [];
     for (const d of motor.delar) {
       const k = d.driv, n = d.namn || d.id, pn = k ? (motor.id[k.fran].namn || k.fran) : '';
       switch (d.typ) {
         case 'kugg': case 'trissa': case 'trumma': case 'kam':
-          if (!k) steg.push([d.id, `Du vevar ${n}`, 'medurs']);
-          else if (k.satt === 'ingrepp') steg.push([d.id, `${cap(n)} griper i ${pn} och snurrar åt andra hållet${fart(d.id)}`, varv(d.id)]);
-          else if (k.satt === 'axel') steg.push([d.id, `${cap(n)} sitter på samma axel som ${pn} – samma håll`, varv(d.id)]);
-          else if (k.satt === 'rem') steg.push([d.id, `Öppen rem: ${n} snurrar åt samma håll som ${pn}`, varv(d.id)]);
-          else if (k.satt === 'korsrem') steg.push([d.id, `Korsad rem: ${n} snurrar åt motsatt håll mot ${pn}`, varv(d.id)]);
+          if (!k) steg.push([d.id, `You turn ${n}`, 'clockwise']);
+          else if (k.satt === 'ingrepp') steg.push([d.id, `${cap(n)} meshes with ${pn} and turns the other way${fart(d.id)}`, varv(d.id)]);
+          else if (k.satt === 'axel') steg.push([d.id, `${cap(n)} sits on the same axle as ${pn} – same direction`, varv(d.id)]);
+          else if (k.satt === 'rem') steg.push([d.id, `Open belt: ${n} turns the same way as ${pn}`, varv(d.id)]);
+          else if (k.satt === 'korsrem') steg.push([d.id, `Crossed belt: ${n} turns the opposite way to ${pn}`, varv(d.id)]);
           break;
         case 'vevstake':
-          steg.push([d.id, `Tappen på ${pn} flyttar vevstaken – ${n} går`, hall(L0[d.id].S, L1[d.id].S)]);
+          steg.push([d.id, `The pin on ${pn} moves the connecting rod – ${n} moves`, hall(L0[d.id].S, L1[d.id].S)]);
           break;
         case 'vipparm':
-          steg.push([d.id, `Tappen på ${pn} drar vevstaken`, hall(L0[d.id].P, L1[d.id].P)]);
-          steg.push([d.id, 'Vipparmens inre ände rör sig', hall(L0[d.id].R, L1[d.id].R)]);
-          steg.push([d.id, 'Yttre änden går åt motsatt håll, som en gungbräda', hall(L0[d.id].Q, L1[d.id].Q)]);
-          steg.push([d.id, `${cap(n)} går`, hall(L0[d.id].S, L1[d.id].S)]);
+          steg.push([d.id, `The pin on ${pn} pulls the connecting rod`, hall(L0[d.id].P, L1[d.id].P)]);
+          steg.push([d.id, 'The inner end of the rocker moves', hall(L0[d.id].R, L1[d.id].R)]);
+          steg.push([d.id, 'The outer end moves the opposite way, like a seesaw', hall(L0[d.id].Q, L1[d.id].Q)]);
+          steg.push([d.id, `${cap(n)} moves`, hall(L0[d.id].S, L1[d.id].S)]);
           break;
         case 'kuggstang':
-          steg.push([d.id, `${cap(n)} ligger ${d.sida === 'over' ? 'ovanpå' : 'under'} ${pn} och följer kuggarna`, L1[d.id].x > L0[d.id].x ? 'åt höger' : 'åt vänster']);
+          steg.push([d.id, `${cap(n)} sits ${d.sida === 'over' ? 'on top of' : 'under'} ${pn} and follows its teeth`, L1[d.id].x > L0[d.id].x ? 'right' : 'left']);
           break;
         case 'vikt': {
           const upp = L1[d.id].y > L0[d.id].y;
-          steg.push([d.id, `Repet ${upp ? 'lindas upp på' : 'rullas av från'} ${pn} – ${n} går`, upp ? 'uppåt' : 'nedåt']);
+          steg.push([d.id, `The rope ${upp ? 'winds onto' : 'unwinds from'} ${pn} – ${n} moves`, upp ? 'up' : 'down']);
           break;
         }
         case 'foljare': {
           const upp = L1[d.id].y > L0[d.id].y;
-          steg.push([d.id, `Kammens ${upp ? 'höga' : 'låga'} sida vrids mot ${n} – den går`, upp ? 'uppåt' : 'nedåt']);
+          steg.push([d.id, `The ${upp ? 'high' : 'low'} side of the cam turns towards ${n} – it moves`, upp ? 'up' : 'down']);
           break;
         }
       }

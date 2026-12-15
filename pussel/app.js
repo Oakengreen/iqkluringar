@@ -4,18 +4,18 @@ const P = window.PUSSEL, M = window.Motor, TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
 const FARG = { del: 0x5a12d6, ljus: 0xd9a8ff, ram: 0x2a1a40, vev: 0xff7a10, rem: 0x7a3cff };
 const VAL = {
-  rotation: [['medurs', '↻ Medurs'], ['moturs', '↺ Moturs']],
-  hojd: [['upp', '↑ Upp'], ['ner', '↓ Ner']],
-  sida: [['vanster', '← Vänster'], ['hoger', 'Höger →']],
+  rotation: [['medurs', '↻ Clockwise'], ['moturs', '↺ Counterclockwise']],
+  hojd: [['upp', '↑ Up'], ['ner', '↓ Down']],
+  sida: [['vanster', '← Left'], ['hoger', 'Right →']],
 };
-const ORD = { medurs: 'medurs', moturs: 'moturs', upp: 'upp', ner: 'ner', vanster: 'åt vänster', hoger: 'åt höger' };
-const varvText = v => (v === '0.5' ? '½' : v) + ' varv';
-const DELNAMN = { kugg: 'kugghjul', trissa: 'rem', trumma: 'vinsch', kam: 'kam', vipparm: 'vipparm', vevstake: 'vevstake', kuggstang: 'kuggstång', vikt: 'vikt', foljare: 'följare' };
+const ORD = { medurs: 'clockwise', moturs: 'counterclockwise', upp: 'up', ner: 'down', vanster: 'left', hoger: 'right' };
+const varvText = v => (v === '0.5' ? '½ turn' : v === '1' ? '1 turn' : v + ' turns');
+const DELNAMN = { kugg: 'gears', trissa: 'belt', trumma: 'winch', kam: 'cam', vipparm: 'rocker', vevstake: 'connecting rod', kuggstang: 'rack', vikt: 'weight', foljare: 'follower' };
 
 // ---------- Lista ----------
 $('kort').innerHTML = P.map(p => {
   const typer = [...new Set(p.delar.map(d => DELNAMN[d.typ]).filter(Boolean))].join(' · ');
-  return `<a href="#p${p.nr}"><span class="nr">Pussel #${p.nr}</span><h2>${p.titel}</h2><span class="niva ${p.niva}">${p.niva}</span><span class="delar">${typer}</span></a>`;
+  return `<a href="#p${p.nr}"><span class="nr">Puzzle #${p.nr}</span><h2>${p.titel}</h2><span class="niva ${p.niva}">${p.niva}</span><span class="delar">${typer}</span></a>`;
 }).join('');
 
 // ---------- Three.js ----------
@@ -218,8 +218,8 @@ function stall(phi) {
   }
   const f = akt.p.fraga;
   const varvVev = Math.abs(phi) / TAU;
-  let txt = `Vev: ${varvVev.toFixed(2).replace('.', ',')} varv`;
-  if (f.typ === 'varv') txt += ` · ${motor.id[f.del].namn}: ${(Math.abs(L[f.del].ang - motor.ang0[f.del]) / TAU).toFixed(2).replace('.', ',')} varv`;
+  let txt = `Crank: ${varvVev.toFixed(2)} turns`;
+  if (f.typ === 'varv') txt += ` · ${motor.id[f.del].namn}: ${(Math.abs(L[f.del].ang - motor.ang0[f.del]) / TAU).toFixed(2)} turns`;
   $('raknare').textContent = txt;
 }
 
@@ -245,7 +245,7 @@ new ResizeObserver(storlek).observe(scen);
 // ---------- Spel ----------
 let spelar = false, tid0 = 0, start = 0;
 const knapp = $('spela');
-const satSpelar = v => { spelar = v; knapp.textContent = v ? '❚❚ Paus' : '▶ Spela'; };
+const satSpelar = v => { spelar = v; knapp.textContent = v ? '❚❚ Pause' : '▶ Play'; };
 const tandDel = id => {
   if (akt.tand[id]) return; akt.tand[id] = performance.now();
   document.querySelectorAll(`#steg li[data-del="${id}"]`).forEach(l => l.classList.add('tand'));
@@ -263,7 +263,7 @@ $('aterstall').addEventListener('click', () => { satSpelar(false); stall(0); nol
 function visaPussel(nr) {
   const p = P.find(x => x.nr === nr); if (!p) return visaLista();
   $('lista').hidden = true; $('vy').hidden = false;
-  document.title = `Kluringar – Pussel #${p.nr}: ${p.titel}`;
+  document.title = `Kluringar – Puzzle #${p.nr}: ${p.titel}`;
   $('titel').textContent = `#${p.nr} ${p.titel}`;
   $('niva').textContent = p.niva; $('niva').className = 'niva ' + p.niva;
   $('fragetext').textContent = p.fraga.text;
@@ -278,7 +278,7 @@ function visaPussel(nr) {
     b.classList.add(ratt ? 'ratt' : 'fel');
     $('val').querySelector(`[data-v="${svar}"]`).classList.add('ratt');
     const facit = p.fraga.typ === 'varv' ? varvText(svar) : ORD[svar];
-    $('resultat').textContent = ratt ? 'Rätt! Se varför nedan.' : `Inte riktigt – svaret är ${facit}. Se varför nedan.`;
+    $('resultat').textContent = ratt ? 'Correct! See why below.' : `Not quite – the answer is ${facit}. See why below.`;
     $('resultat').style.color = ratt ? 'var(--gron)' : 'var(--rod)';
     if (!spelar) knapp.click();
   }));
@@ -290,7 +290,7 @@ function visaPussel(nr) {
   $('forra').href = fo ? `#p${fo.nr}` : '#'; $('forra').setAttribute('aria-disabled', !fo);
   $('nasta').href = na ? `#p${na.nr}` : '#'; $('nasta').setAttribute('aria-disabled', !na);
 }
-function visaLista() { satSpelar(false); $('vy').hidden = true; $('lista').hidden = false; document.title = 'Kluringar – Mekaniska pussel'; }
+function visaLista() { satSpelar(false); $('vy').hidden = true; $('lista').hidden = false; document.title = 'Kluringar – Mechanical puzzles'; }
 const route = () => { const m = location.hash.match(/^#p(\d+)$/); if (m) visaPussel(+m[1]); else visaLista(); };
 addEventListener('hashchange', route);
 route();
