@@ -35,6 +35,7 @@ const composer = new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene, kam));
 composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(512, 512), 1.2, 0.55, 0.06));
 const material = [];
+const FYLL = new THREE.MeshBasicMaterial({ color: 0x0b0716, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 const linMat = (farg, bredd) => { const m = new THREE.LineMaterial({ color: farg, linewidth: bredd }); material.push(m); return m; };
 
 // slingor: [{pts:[[x,y,z],...], sluten}] -> fet linje
@@ -45,35 +46,40 @@ function linjer(slingor, mat) {
     for (let i = 0; i < sista; i++) { const a = s.pts[i], b = s.pts[(i + 1) % n]; pos.push(...a, ...b); }
   }
   const g = new THREE.LineSegmentsGeometry(); g.setPositions(pos);
-  return new THREE.LineSegments2(g, mat);
+  const ut = new THREE.Group(); ut.add(new THREE.LineSegments2(g, mat));
+  // fyll: mörk solid platta bakom konturen, döljer det som ligger bakom
+  for (const s of slingor) if (s.fyll) {
+    const form = new THREE.Shape(s.pts.map(q => new THREE.Vector2(q[0], q[1])));
+    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(form), FYLL); mesh.position.z = s.pts[0][2] - 0.02; ut.add(mesh);
+  }
+  return ut;
 }
+const fylld = sl => Object.assign(sl, { fyll: true });
 const cirkel = (r, z, n = 40, cx = 0, cy = 0) => ({ pts: Array.from({ length: n }, (_, i) => [cx + r * Math.cos(TAU * i / n), cy + r * Math.sin(TAU * i / n), z]), sluten: true });
 const linje = (a, b) => ({ pts: [a, b], sluten: false });
 function stadion(fran, till, b, z, n = 10) {
   const pts = [];
   for (let i = 0; i <= n; i++) { const v = -Math.PI / 2 + Math.PI * i / n; pts.push([till + b * Math.cos(v), b * Math.sin(v), z]); }
   for (let i = 0; i <= n; i++) { const v = Math.PI / 2 + Math.PI * i / n; pts.push([fran + b * Math.cos(v), b * Math.sin(v), z]); }
-  return [{ pts, sluten: true }, cirkel(0.045, z, 12, fran), cirkel(0.045, z, 12, till)];
+  return [fylld({ pts, sluten: true }), cirkel(0.045, z, 12, fran), cirkel(0.045, z, 12, till)];
 }
 function kugghjul(d, m, z0) {
   const r = d.r, ra = r + m, rf = r - 1.25 * m, p = TAU / d.z, s = [];
-  for (const z of [z0 - 0.12, z0 + 0.12]) {
+  for (const z of [z0 + 0.12]) {
     const pts = [];
     for (let k = 0; k < d.z; k++) {
       const t = k * p;
       for (const [v, rr] of [[t - 0.30 * p, rf], [t - 0.14 * p, ra], [t + 0.14 * p, ra], [t + 0.30 * p, rf], [t + 0.5 * p, rf]]) pts.push([rr * Math.cos(v), rr * Math.sin(v), z]);
     }
-    s.push({ pts, sluten: true });
+    s.push(fylld({ pts, sluten: true }));
   }
-  for (let k = 0; k < d.z; k++) { const t = k * p; s.push(linje([ra * Math.cos(t), ra * Math.sin(t), z0 - 0.12], [ra * Math.cos(t), ra * Math.sin(t), z0 + 0.12])); }
   const inre = rf - 0.16, ekrar = d.z >= 16 ? 4 : 3;
   s.push(cirkel(inre, z0 + 0.12), cirkel(0.15, z0 + 0.12, 20));
   for (let e = 0; e < ekrar; e++) { const v = TAU * e / ekrar + 0.3; s.push(linje([0.15 * Math.cos(v), 0.15 * Math.sin(v), z0 + 0.12], [inre * Math.cos(v), inre * Math.sin(v), z0 + 0.12])); }
   return s;
 }
 function hjul(r, z0, ekrar) {   // trissa/trumma utan kuggar
-  const s = [cirkel(r, z0 - 0.12, 48), cirkel(r, z0 + 0.12, 48), cirkel(r - 0.12, z0 + 0.12, 48), cirkel(0.15, z0 + 0.12, 20)];
-  for (let e = 0; e < 8; e++) { const v = TAU * e / 8; s.push(linje([r * Math.cos(v), r * Math.sin(v), z0 - 0.12], [r * Math.cos(v), r * Math.sin(v), z0 + 0.12])); }
+  const s = [fylld(cirkel(r, z0 + 0.12, 48)), cirkel(r - 0.12, z0 + 0.12, 48), cirkel(0.15, z0 + 0.12, 20)];
   for (let e = 0; e < ekrar; e++) { const v = TAU * e / ekrar + 0.2; s.push(linje([0.15 * Math.cos(v), 0.15 * Math.sin(v), z0 + 0.12], [(r - 0.12) * Math.cos(v), (r - 0.12) * Math.sin(v), z0 + 0.12])); }
   return s;
 }
@@ -109,10 +115,10 @@ function byggScen(p) {
     switch (d.typ) {
       case 'kugg': g[d.id] = grupp(d.id, kugghjul(d, m, z)); break;
       case 'trissa': g[d.id] = grupp(d.id, hjul(d.r, z, 4)); break;
-      case 'trumma': g[d.id] = grupp(d.id, hjul(d.r, z, 5).concat([cirkel(d.r * 0.92, z - 0.05, 48), cirkel(d.r * 0.92, z + 0.05, 48)])); break;
+      case 'trumma': g[d.id] = grupp(d.id, hjul(d.r, z, 5).concat([cirkel(d.r * 0.92, z + 0.12, 48)])); break;
       case 'kam': {
         const v = M.rad(d.excVinkel) - ang0[d.id];
-        g[d.id] = grupp(d.id, [cirkel(d.rk, z - 0.12, 48, d.e * Math.cos(v), d.e * Math.sin(v)), cirkel(d.rk, z + 0.12, 48, d.e * Math.cos(v), d.e * Math.sin(v)),
+        g[d.id] = grupp(d.id, [fylld(cirkel(d.rk, z + 0.12, 48, d.e * Math.cos(v), d.e * Math.sin(v))),
           cirkel(0.15, z + 0.12, 20), linje([0, 0, z + 0.12], [d.e * Math.cos(v), d.e * Math.sin(v), z + 0.12])]);
         break;
       }
@@ -139,7 +145,7 @@ function byggScen(p) {
       mat[d.id] = linMat(FARG.del, 3);
       g[d.id + ':stake'] = new THREE.Group(); g[d.id + ':stake'].add(linjer(stadion(0, d.stake, 0.11, z), mat[d.id])); scene.add(g[d.id + ':stake']);
       const kb = d.axel === 'x' ? 0.3 : 0.36, kh = d.axel === 'x' ? 0.36 : 0.24;
-      g[d.id] = new THREE.Group(); g[d.id].add(linjer([{ pts: [[-kb, -kh, z], [kb, -kh, z], [kb, kh, z], [-kb, kh, z]], sluten: true }, { pts: [[-kb, -kh, z + 0.2], [kb, -kh, z + 0.2], [kb, kh, z + 0.2], [-kb, kh, z + 0.2]], sluten: true }, cirkel(0.06, z, 12)], mat[d.id])); scene.add(g[d.id]);
+      g[d.id] = new THREE.Group(); g[d.id].add(linjer([fylld({ pts: [[-kb, -kh, z + 0.05], [kb, -kh, z + 0.05], [kb, kh, z + 0.05], [-kb, kh, z + 0.05]], sluten: true }), cirkel(0.06, z + 0.05, 12)], mat[d.id])); scene.add(g[d.id]);
       const v = prov.map(L => d.axel === 'x' ? L[d.id].S[0] : L[d.id].S[1]), lo = Math.min(...v) - 0.55, hi = Math.max(...v) + 0.55;
       if (d.axel === 'x') fast([linje([lo, d.linje - kh - 0.08, z + 0.1], [hi, d.linje - kh - 0.08, z + 0.1]), linje([lo, d.linje + kh + 0.08, z + 0.1], [hi, d.linje + kh + 0.08, z + 0.1])]);
       else fast([linje([d.linje - kb - 0.08, lo, z + 0.1], [d.linje - kb - 0.08, hi, z + 0.1]), linje([d.linje + kb + 0.08, lo, z + 0.1], [d.linje + kb + 0.08, hi, z + 0.1])]);
@@ -152,7 +158,7 @@ function byggScen(p) {
       mk('stake2', stadion(0, d.stake2, 0.11, z + 0.3));
       g[d.id + ':vipp'].position.set(d.led[0], d.led[1], 0);
       const kb = 0.36, kh = 0.24;
-      g[d.id] = new THREE.Group(); g[d.id].add(linjer([{ pts: [[-kb, -kh, z + 0.3], [kb, -kh, z + 0.3], [kb, kh, z + 0.3], [-kb, kh, z + 0.3]], sluten: true }, { pts: [[-kb, -kh, z + 0.5], [kb, -kh, z + 0.5], [kb, kh, z + 0.5], [-kb, kh, z + 0.5]], sluten: true }, cirkel(0.06, z + 0.3, 12)], mat[d.id])); scene.add(g[d.id]);
+      g[d.id] = new THREE.Group(); g[d.id].add(linjer([fylld({ pts: [[-kb, -kh, z + 0.35], [kb, -kh, z + 0.35], [kb, kh, z + 0.35], [-kb, kh, z + 0.35]], sluten: true }), cirkel(0.06, z + 0.35, 12)], mat[d.id])); scene.add(g[d.id]);
       const ys = prov.map(L => L[d.id].S[1]), lo = Math.min(...ys) - kh - 0.15, hi = Math.max(...ys) + kh + 0.25, x = d.kolvX;
       fast([{ pts: [[x - kb - 0.08, lo, z + 0.2], [x - kb - 0.08, hi, z + 0.2], [x + kb + 0.08, hi, z + 0.2], [x + kb + 0.08, lo, z + 0.2]], sluten: false }]);
       const [ox, oy] = d.led;
@@ -167,23 +173,20 @@ function byggScen(p) {
         pts.push([x0 - 0.5 * pm, 1.25 * m, z + 0.12], [x0 - 0.18 * pm, -m, z + 0.12], [x0 + 0.18 * pm, -m, z + 0.12], [x0 + 0.5 * pm, 1.25 * m, z + 0.12]);
       }
       const xs = pts.map(q => q[0]), x1 = Math.min(...xs), x2 = Math.max(...xs), top = 1.25 * m + 0.45;
-      const sl = [{ pts, sluten: false }, { pts: [[x1, 1.25 * m, z + 0.12], [x1, top, z + 0.12], [x2, top, z + 0.12], [x2, 1.25 * m, z + 0.12]], sluten: false },
-        { pts: [[x1, top, z - 0.12], [x2, top, z - 0.12]], sluten: false }, linje([x1, top, z - 0.12], [x1, top, z + 0.12]), linje([x2, top, z - 0.12], [x2, top, z + 0.12])];
+      const sl = [fylld({ pts: pts.concat([[x2, top, z + 0.12], [x1, top, z + 0.12]]), sluten: true })];
       g[d.id] = grupp(d.id, sl);
       const xr = prov.map(L => L[d.id].x), y = L0[d.id].y + top + 0.08;
       fast([cirkel(0.12, z, 16, Math.min(...xr) + x1 + 0.3, y + 0.12), cirkel(0.12, z, 16, Math.max(...xr) + x2 - 0.3, y + 0.12)]);
     }
     if (d.typ === 'vikt') {
       const w = 0.5, h = 0.75;
-      g[d.id] = grupp(d.id, [{ pts: [[-w, -h - 0.1, z], [w, -h - 0.1, z], [w * 0.7, -0.1, z], [-w * 0.7, -0.1, z]], sluten: true },
-        { pts: [[-w, -h - 0.1, z + 0.25], [w, -h - 0.1, z + 0.25], [w * 0.7, -0.1, z + 0.25], [-w * 0.7, -0.1, z + 0.25]], sluten: true }, cirkel(0.1, z + 0.12, 12, 0, 0)]);
+      g[d.id] = grupp(d.id, [fylld({ pts: [[-w, -h - 0.1, z + 0.12], [w, -h - 0.1, z + 0.12], [w * 0.7, -0.1, z + 0.12], [-w * 0.7, -0.1, z + 0.12]], sluten: true }), cirkel(0.1, z + 0.12, 12, 0, 0)]);
       const rep = new THREE.LineSegmentsGeometry(); rep.setPositions([0, 0, z + 0.12, 0, 1, z + 0.12]);
       g[d.id + ':rep'] = new THREE.LineSegments2(rep, mat[d.id]); scene.add(g[d.id + ':rep']);
     }
     if (d.typ === 'foljare') {
       const K = motor.id[k.fran];
-      g[d.id] = grupp(d.id, [linje([-0.55, 0, z], [0.55, 0, z]), linje([-0.55, 0.12, z], [0.55, 0.12, z]), linje([-0.55, 0, z], [-0.55, 0.12, z]), linje([0.55, 0, z], [0.55, 0.12, z]),
-        linje([-0.1, 0.12, z], [-0.1, 2.2, z]), linje([0.1, 0.12, z], [0.1, 2.2, z]), linje([-0.1, 2.2, z], [0.1, 2.2, z])]);
+      g[d.id] = grupp(d.id, [fylld({ pts: [[-0.55, 0, z], [0.55, 0, z], [0.55, 0.12, z], [0.1, 0.12, z], [0.1, 2.2, z], [-0.1, 2.2, z], [-0.1, 0.12, z], [-0.55, 0.12, z]], sluten: true })]);
       const ys = prov.map(L => L[d.id].y), y = Math.max(...ys) + 1.2;
       fast([linje([K.c[0] - 0.7, y, z], [K.c[0] - 0.22, y, z]), linje([K.c[0] + 0.22, y, z], [K.c[0] + 0.7, y, z]), linje([K.c[0] - 0.22, y - 0.25, z], [K.c[0] - 0.22, y + 0.25, z]), linje([K.c[0] + 0.22, y - 0.25, z], [K.c[0] + 0.22, y + 0.25, z])]);
     }
