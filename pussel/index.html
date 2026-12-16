@@ -30,6 +30,15 @@ button.fel{border-color:var(--rod);color:var(--rod)}
 .kort .nr{color:var(--lila);font-weight:600;font-size:14px}
 .kort h2{margin:0;font-size:24px;line-height:1.15}
 .kort .delar{color:var(--dim);font-size:14px;margin-top:auto}
+/* filmer */
+.rubrik{font-size:28px;margin:44px 0 6px}
+.rubrik+p{color:var(--dim);margin:0 0 18px}
+.filmer{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.filmer figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.filmer video{width:100%;aspect-ratio:9/16;background:#07030d;border:1.5px solid #2a1a45;border-radius:14px}
+.filmer figcaption{color:var(--dim);font-size:14px}
+.filmlank{color:var(--dim);font-size:15px}
+.filmlank:hover{color:var(--ink)}
 /* pussel */
 #vy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);min-height:100%}
 #scen{position:relative;min-height:70vh}
@@ -67,6 +76,9 @@ ol li span{color:var(--orange)}
   <h1>Mechanical puzzles</h1>
   <p>You turn the crank clockwise. Follow the motion through gears, belts, cams and linkages – and guess what happens at the far end. Every answer is calculated exactly and can be played back in 3D.</p>
   <div class="kort" id="kort"></div>
+  <h2 class="rubrik">30-second videos</h2>
+  <p>Each puzzle as a short video: the question, a countdown, then the answer in 3D. Spoiler – the end shows the answer.</p>
+  <div class="filmer" id="filmer"></div>
 </section>
 
 <div id="vy" hidden>
@@ -82,6 +94,7 @@ ol li span{color:var(--orange)}
       <button id="aterstall" type="button">↺ Reset</button>
     </div>
     <ol id="steg" hidden></ol>
+    <a id="film" class="filmlank" href="#" target="_blank" rel="noopener">▶ Watch the 30-second video (shows the answer)</a>
     <div class="nav"><a id="forra" href="#">← Previous</a><a id="nasta" href="#">Next →</a></div>
   </aside>
 </div>

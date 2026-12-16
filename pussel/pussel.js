@@ -35,7 +35,7 @@ window.PUSSEL = [
     ],
   },
   {
-    nr: 4, titel: 'The Belt and the Rack', niva: 'Medium', spelVarv: 0.6,
+    nr: 4, titel: 'The Belt and the Rack', niva: 'Medium', spelVarv: 0.2,
     fraga: { typ: 'sida', del: 'stang', text: 'Which way does the rack at the top move?' },
     delar: [
       { id: 'A', namn: 'gear A', typ: 'kugg', z: 14, c: [-1.0, -2.2], vev: true },

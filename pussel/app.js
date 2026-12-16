@@ -17,6 +17,7 @@ $('kort').innerHTML = P.map(p => {
   const typer = [...new Set(p.delar.map(d => DELNAMN[d.typ]).filter(Boolean))].join(' · ');
   return `<a href="#p${p.nr}"><span class="nr">Puzzle #${p.nr}</span><h2>${p.titel}</h2><span class="niva ${p.niva}">${p.niva}</span><span class="delar">${typer}</span></a>`;
 }).join('');
+$('filmer').innerHTML = P.map(p => `<figure><video controls playsinline preload="none" poster="film/pussel${p.nr}.jpg" src="film/pussel${p.nr}.mp4" aria-label="Puzzle #${p.nr} video"></video><figcaption>#${p.nr} ${p.titel}</figcaption></figure>`).join('');
 
 // ---------- Three.js ----------
 const scen = $('scen');
@@ -270,6 +271,7 @@ function visaPussel(nr) {
   $('titel').textContent = `#${p.nr} ${p.titel}`;
   $('niva').textContent = p.niva; $('niva').className = 'niva ' + p.niva;
   $('fragetext').textContent = p.fraga.text;
+  $('film').href = `film/pussel${p.nr}.mp4`;
   $('resultat').textContent = '';
   byggScen(p);
   const svar = M.svar(akt.motor);
