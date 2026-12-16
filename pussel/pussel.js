@@ -51,8 +51,8 @@ window.PUSSEL = [
     fraga: { typ: 'hojd', del: 'F', text: 'Does the rod on top of the cam start to move up or down?' },
     delar: [
       { id: 'A', namn: 'gear A', typ: 'kugg', z: 16, c: [0, -2.2], vev: true },
-      { id: 'B', namn: 'gear B', typ: 'kugg', z: 10, driv: { fran: 'A', satt: 'ingrepp', vinkel: 90 } },
-      { id: 'K', namn: 'the cam', typ: 'kam', e: 0.38, rk: 1.0, excVinkel: 150, driv: { fran: 'B', satt: 'axel' }, lager: 0.5 },
+      { id: 'B', namn: 'gear B', typ: 'kugg', z: 14, driv: { fran: 'A', satt: 'ingrepp', vinkel: 90 } },
+      { id: 'K', namn: 'the cam', typ: 'kam', e: 0.3, rk: 0.55, excVinkel: 150, driv: { fran: 'B', satt: 'axel' }, lager: 0.5 },
       { id: 'F', namn: 'the rod', typ: 'foljare', driv: { fran: 'K' }, lager: 0.5 },
     ],
   },
