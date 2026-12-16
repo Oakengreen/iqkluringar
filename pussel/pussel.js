@@ -25,12 +25,12 @@ window.PUSSEL = [
     ],
   },
   {
-    nr: 3, titel: 'The Winch', niva: 'Easy', spelVarv: 0.25,
+    nr: 3, titel: 'The Winch', niva: 'Easy', spelVarv: 0.4,
     fraga: { typ: 'hojd', del: 'vikt', text: 'Does the weight go up or down?' },
     delar: [
       { id: 'A', namn: 'gear A', typ: 'kugg', z: 18, c: [-1.2, 0], vev: true },
       { id: 'B', namn: 'gear B', typ: 'kugg', z: 10, driv: { fran: 'A', satt: 'ingrepp', vinkel: 20 } },
-      { id: 'T', namn: 'the drum', typ: 'trumma', r: 1.0, driv: { fran: 'B', satt: 'axel' }, lager: 0.5 },
+      { id: 'T', namn: 'the drum', typ: 'trumma', r: 0.45, driv: { fran: 'B', satt: 'axel' }, lager: 0.5 },
       { id: 'vikt', namn: 'the weight', typ: 'vikt', driv: { fran: 'T' }, sida: 'hoger', langd: 3.6, lager: 0.5 },
     ],
   },
